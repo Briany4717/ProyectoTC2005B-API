@@ -1,0 +1,229 @@
+import traceback
+from flask import Blueprint, request, jsonify
+from services.services import (
+    # fabri
+    insertarPrompt_conSP,
+    obtenerPreguntasOrdenamiento,
+    obtenerRespuestasDePregunta,
+    # didi
+    fetchPromptCategories,
+    fetchSavedPrompts,
+    insertPrompt,
+    fetchPromptsByCategories,
+    # brian
+    query_le_problemas,
+    query_le_tareas,
+    query_le_herramientas,
+    query_perfil_usuario,
+    query_prompts_creados,
+    query_prompts_guardados,
+    query_buscar_prompts,
+    query_toggle_like,
+    # rich / auth
+    authenticateUser,
+    getPromptInformationGlotones,
+    getAllComentsWithID,
+    # erik
+    fetchPreguntas,
+    fetchTodasPreguntas,
+)
+
+api_bp = Blueprint("api", __name__)
+
+
+# ── Auth (rich) ───────────────────────────────────────────────────────────────
+
+@api_bp.post("/authenticate")
+def authenticate():
+    data = request.get_json()
+    return jsonify(authenticateUser(data["email"], data["password"]))
+
+
+# ── Rich ──────────────────────────────────────────────────────────────────────
+
+@api_bp.get("/glotonesPromptInformation")
+def glotones_prompt_information():
+    return jsonify(getPromptInformationGlotones())
+
+
+@api_bp.get("/comments")
+def comentarios():
+    return jsonify(getAllComentsWithID())
+
+
+# ── Fabri ─────────────────────────────────────────────────────────────────────
+
+@api_bp.post("/insertarPrompt")
+def insertar_prompt():
+    try:
+        data = request.get_json()
+        resultado = insertarPrompt_conSP(
+            data["titulo"],
+            data["contenido"],
+            data["id_categoria"],
+            data["id_usuario"],
+        )
+        return jsonify(resultado), 200
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+@api_bp.get("/preguntasOrdenamiento")
+def get_preguntas_ordenamiento():
+    try:
+        result = obtenerPreguntasOrdenamiento()
+        return jsonify([r.to_dict() for r in result]), 200
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+@api_bp.get("/respuestasDePregunta/<int:id_pregunta>")
+def get_respuestas_de_pregunta(id_pregunta):
+    try:
+        result = obtenerRespuestasDePregunta(id_pregunta)
+        return jsonify([r.to_dict() for r in result]), 200
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+# ── Didi ──────────────────────────────────────────────────────────────────────
+
+@api_bp.get("/PromptCategories")
+def get_prompt_categories():
+    try:
+        return jsonify(fetchPromptCategories()), 200
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+@api_bp.get("/savedPrompts/<int:id_usuario>")
+def saved_prompts(id_usuario):
+    try:
+        return jsonify(fetchSavedPrompts(id_usuario)), 200
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+@api_bp.get("/promptsByCategory/<int:id_category>")
+def prompts_by_category(id_category):
+    try:
+        return jsonify(fetchPromptsByCategories(id_category)), 200
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+@api_bp.post("/savePrompt")
+def save_prompt():
+    try:
+        data = request.get_json()
+        return jsonify(insertPrompt(data["id_usuario"], data["id_prompt"]))
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+# ── Brian ─────────────────────────────────────────────────────────────────────
+
+@api_bp.get("/LE/problemas")
+def get_le_problemas():
+    try:
+        return jsonify(query_le_problemas()), 200
+    except Exception as e:
+        traceback.print_exc()
+        return jsonify({"error": str(e)}), 500
+
+
+@api_bp.get("/LE/tareas")
+def get_le_tareas():
+    try:
+        return jsonify(query_le_tareas()), 200
+    except Exception as e:
+        traceback.print_exc()
+        return jsonify({"error": str(e)}), 500
+
+
+@api_bp.get("/LE/herramientas")
+def get_le_herramientas():
+    try:
+        return jsonify(query_le_herramientas()), 200
+    except Exception as e:
+        traceback.print_exc()
+        return jsonify({"error": str(e)}), 500
+
+
+@api_bp.get("/usuarios/<int:id_usuario>/perfil")
+def get_perfil_usuario(id_usuario):
+    try:
+        result = query_perfil_usuario(id_usuario)
+        if not result:
+            return jsonify({"error": "Usuario no encontrado"}), 404
+        return jsonify(result), 200
+    except Exception as e:
+        traceback.print_exc()
+        return jsonify({"error": str(e)}), 500
+
+
+@api_bp.get("/usuarios/<int:id_usuario>/prompts/creados")
+def get_prompts_creados(id_usuario):
+    try:
+        return jsonify(query_prompts_creados(id_usuario)), 200
+    except Exception as e:
+        traceback.print_exc()
+        return jsonify({"error": str(e)}), 500
+
+
+@api_bp.get("/usuarios/<int:id_usuario>/prompts/guardados")
+def get_prompts_guardados(id_usuario):
+    try:
+        return jsonify(query_prompts_guardados(id_usuario)), 200
+    except Exception as e:
+        traceback.print_exc()
+        return jsonify({"error": str(e)}), 500
+
+
+@api_bp.get("/prompts/buscar")
+def buscar_prompts():
+    try:
+        id_usuario = request.args.get("id_usuario", type=int)
+        if id_usuario is None:
+            return jsonify({"error": "id_usuario requerido"}), 400
+        result = query_buscar_prompts(
+            id_usuario=id_usuario,
+            search=request.args.get("search", default=""),
+            sort=request.args.get("sort", default="default"),
+            page=request.args.get("page", default=1, type=int),
+            page_size=max(1, min(request.args.get("page_size", default=10, type=int), 50)),
+        )
+        return jsonify(result), 200
+    except Exception as e:
+        traceback.print_exc()
+        return jsonify({"error": str(e)}), 500
+
+
+@api_bp.post("/prompts/<int:id_prompt>/like")
+def toggle_like(id_prompt):
+    try:
+        id_usuario = request.args.get("id_usuario", type=int)
+        if id_usuario is None:
+            return jsonify({"error": "id_usuario requerido"}), 400
+        return jsonify(query_toggle_like(id_usuario, id_prompt)), 200
+    except Exception as e:
+        traceback.print_exc()
+        return jsonify({"error": str(e)}), 500
+
+
+# ── Erik ──────────────────────────────────────────────────────────────────────
+
+@api_bp.get("/preguntas")
+def get_preguntas():
+    try:
+        return jsonify(fetchPreguntas()), 200
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+@api_bp.get("/preguntas/todas")
+def get_todas_preguntas():
+    try:
+        return jsonify(fetchTodasPreguntas()), 200
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
