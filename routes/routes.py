@@ -259,10 +259,9 @@ def post_agregar_monedas():
         data = request.get_json() or {}
         id_usuario = data.get("id_usuario")
         cantidad = data.get("cantidad")
-        id_sesion = data.get("id_sesion")
         tipo_movimiento = data.get("tipo_movimiento")
 
-        resultado = query_add_coins(id_usuario, cantidad, id_sesion, tipo_movimiento)
+        resultado = query_add_coins(id_usuario, cantidad, tipo_movimiento)
         return jsonify({"resultado": resultado}), 200
     except Exception as e:
         traceback.print_exc()

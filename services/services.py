@@ -290,11 +290,11 @@ def fetchTodasPreguntas():
 # ══════════════════════════════════════════════════════════════════════════════
 # Monedas
 # ══════════════════════════════════════════════════════════════════════════════
-def query_add_coins(id_usuario: int, cantidad: int, id_sesion: int, tipo_movimiento: int):
+def query_add_coins(id_usuario: int, cantidad: int, tipo_movimiento: int):
     conn = get_db_connection()
     cursor = conn.cursor(dictionary=True)
     
-    cursor.callproc("AgregarMonedas", (id_usuario, cantidad, id_sesion, tipo_movimiento))
+    cursor.callproc("AgregarMonedas", (id_usuario, cantidad, tipo_movimiento))
     conn.commit()
     
     resultado = 0
