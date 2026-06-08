@@ -1,0 +1,5 @@
+Flask==3.0.3
+Flask-CORS==5.0.0
+cryptography==42.0.8
+mysql-connector-python==9.0.0
+python-dotenv==1.0.1

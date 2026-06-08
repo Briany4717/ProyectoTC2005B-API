@@ -1,11 +1,14 @@
 import os
+import re  
 from dotenv import load_dotenv
 from flask import Flask, jsonify
 
 from routes.routes import api_bp
+from flask_cors import CORS
 
 load_dotenv()
 
+CORS_REGEX_ALLOW = r"^https?://(localhost|127\.0\.0\.1|10\.22\.\d{1,3}\.\d{1,3})(:\d+)?$"
 
 def create_app() -> Flask:
     app = Flask(__name__)
@@ -34,6 +37,11 @@ def create_app() -> Flask:
 
 app = create_app()
 
+
+CORS(app, resources={r"/*": {
+    "origins": re.compile(CORS_REGEX_ALLOW),
+    "supports_credentials": True
+}})
 
 if __name__ == "__main__":
     app.run(
