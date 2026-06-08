@@ -220,6 +220,16 @@ def query_buscar_prompts(
     return result
 
 
+def query_canciones_compras_usuario(id_usuario: int):
+    conn = get_db_connection()
+    cursor = conn.cursor(dictionary=True)
+    cursor.callproc("ObtenerCancionesComprasUsuario", (id_usuario,))
+    result = next(cursor.stored_results()).fetchall()
+    cursor.close()
+    conn.close()
+    return result
+
+
 def query_toggle_like(id_usuario: int, id_prompt: int):
     conn = get_db_connection()
     cursor = conn.cursor(dictionary=True)
