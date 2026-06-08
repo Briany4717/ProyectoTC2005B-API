@@ -220,6 +220,16 @@ def query_buscar_prompts(
     return result
 
 
+def query_canciones_compradas_usuario(id_usuario: int):
+    conn = get_db_connection()
+    cursor = conn.cursor(dictionary=True)
+    cursor.callproc("ObtenerCancionesCompradasUsuario", (id_usuario,))
+    result = next(cursor.stored_results()).fetchall()
+    cursor.close()
+    conn.close()
+    return result
+
+
 def query_canciones_compras_usuario(id_usuario: int):
     conn = get_db_connection()
     cursor = conn.cursor(dictionary=True)
