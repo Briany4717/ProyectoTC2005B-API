@@ -11,6 +11,7 @@ from services.services import (
     insertPrompt,
     fetchPromptsByCategories,
     # brian
+    query_comprar_cancion,
     query_canciones_compradas_usuario,
     query_canciones_compras_usuario,
     query_le_problemas,
@@ -124,6 +125,15 @@ def save_prompt():
 
 
 # ── Brian ─────────────────────────────────────────────────────────────────────
+
+@api_bp.post("/usuarios/<int:id_usuario>/canciones/<int:id_cancion>/comprar")
+def comprar_cancion(id_usuario, id_cancion):
+    try:
+        return jsonify(query_comprar_cancion(id_usuario, id_cancion)), 200
+    except Exception as e:
+        traceback.print_exc()
+        return jsonify({"error": str(e)}), 500
+
 
 @api_bp.get("/usuarios/<int:id_usuario>/canciones/compradas")
 def get_canciones_compradas_usuario(id_usuario):
