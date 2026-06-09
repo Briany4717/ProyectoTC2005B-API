@@ -297,3 +297,58 @@ def fetchTodasPreguntas():
     cursor.close()
     conn.close()
     return r
+
+# ══════════════════════════════════════════════════════════════════════════════
+# Monedas
+# ══════════════════════════════════════════════════════════════════════════════
+def query_add_coins(id_usuario: int, cantidad: int, tipo_movimiento: int):
+    conn = get_db_connection()
+    cursor = conn.cursor(dictionary=True)
+    
+    cursor.callproc("AgregarMonedas", (id_usuario, cantidad, tipo_movimiento))
+    conn.commit()
+    
+    resultado = 0
+    for res in cursor.stored_results():
+        rows = res.fetchall()
+        if rows:
+            resultado = rows[0]["resultado"]
+            
+    cursor.close()
+    conn.close()
+    return resultado
+
+
+def query_quit_coins(id_usuario: int, cantidad: int, id_prompt: int, tipo_movimiento: int):
+    conn = get_db_connection()
+    cursor = conn.cursor(dictionary=True)
+    
+    cursor.callproc("RestarMonedas", (id_usuario, cantidad, id_prompt, tipo_movimiento))
+    conn.commit()
+    
+    resultado = 0
+    for res in cursor.stored_results():
+        rows = res.fetchall()
+        if rows:
+            resultado = rows[0]["resultado"]
+            
+    cursor.close()
+    conn.close()
+    return resultado
+
+
+def query_get_user_coins(id_usuario: int):
+    conn = get_db_connection()
+    cursor = conn.cursor(dictionary=True)
+    
+    cursor.callproc("ObtenerMonedasUsuario", (id_usuario,))
+    
+    monedas_totales = 0
+    for res in cursor.stored_results():
+        row = res.fetchone()
+        if row:
+            monedas_totales = row["monedas_totales"]
+            
+    cursor.close()
+    conn.close()
+    return monedas_totales

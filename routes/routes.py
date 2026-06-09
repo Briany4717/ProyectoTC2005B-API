@@ -29,6 +29,10 @@ from services.services import (
     # erik
     fetchPreguntas,
     fetchTodasPreguntas,
+    # Monedas
+    query_add_coins,
+    query_quit_coins,
+    query_get_user_coins,
 )
 
 api_bp = Blueprint("api", __name__)
@@ -256,4 +260,48 @@ def get_todas_preguntas():
     try:
         return jsonify(fetchTodasPreguntas()), 200
     except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+# ── Monedas ──────────────────────────────────────────────────────────────────────
+@api_bp.post("/agregarMonedas")
+def post_agregar_monedas():
+    try:
+        data = request.get_json() or {}
+        id_usuario = data.get("id_usuario")
+        cantidad = data.get("cantidad")
+        tipo_movimiento = data.get("tipo_movimiento")
+
+        resultado = query_add_coins(id_usuario, cantidad, tipo_movimiento)
+        return jsonify({"resultado": resultado}), 200
+    except Exception as e:
+        traceback.print_exc()
+        return jsonify({"error": str(e)}), 500
+
+
+@api_bp.post("/restarMonedas")
+def post_restar_monedas():
+    try:
+        data = request.get_json() or {}
+        id_usuario = data.get("id_usuario")
+        cantidad = data.get("cantidad")
+        id_prompt = data.get("id_prompt")
+        tipo_movimiento = data.get("tipo_movimiento")
+
+        if None in (id_usuario, cantidad, id_prompt, tipo_movimiento):
+            return jsonify({"error": "Faltan campos requeridos en el JSON"}), 400
+
+        resultado = query_quit_coins(id_usuario, cantidad, id_prompt, tipo_movimiento)
+        return jsonify({"resultado": resultado}), 200
+    except Exception as e:
+        traceback.print_exc()
+        return jsonify({"error": str(e)}), 500
+
+
+@api_bp.get("/obtenerMonedas/<int:id_usuario>")
+def get_monedas_usuario(id_usuario):
+    try:
+        balance = query_get_user_coins(id_usuario)
+        return jsonify({"id_usuario": id_usuario, "monedas_totales": balance}), 200
+    except Exception as e:
+        traceback.print_exc()
         return jsonify({"error": str(e)}), 500
