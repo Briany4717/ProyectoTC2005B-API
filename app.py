@@ -28,7 +28,7 @@ def create_app() -> Flask:
                               "/usuarios/<id>/perfil", "/usuarios/<id>/prompts/creados",
                               "/usuarios/<id>/prompts/guardados", "/prompts/buscar",
                               "/prompts/<id>/like"],
-                "erik":      ["/preguntas", "/preguntas/todas"],
+                "erik":      ["/preguntas", "/preguntas/todas","/usuarios/resumen" ],
             }
         })
 

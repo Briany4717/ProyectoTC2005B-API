@@ -29,6 +29,7 @@ from services.services import (
     # erik
     fetchPreguntas,
     fetchTodasPreguntas,
+    query_resumen_usuarios,
     # Monedas
     query_add_coins,
     query_quit_coins,
@@ -262,6 +263,14 @@ def get_todas_preguntas():
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
+@api_bp.get("/usuarios/resumen")
+def get_resumen_usuarios():
+    try:
+        return jsonify(query_resumen_usuarios()), 200
+    except Exception as e:
+        traceback.print_exc()
+        return jsonify({"error": str(e)}), 500
+    
 # ── Monedas ──────────────────────────────────────────────────────────────────────
 @api_bp.post("/agregarMonedas")
 def post_agregar_monedas():

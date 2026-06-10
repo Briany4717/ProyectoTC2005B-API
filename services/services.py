@@ -298,6 +298,15 @@ def fetchTodasPreguntas():
     conn.close()
     return r
 
+def query_resumen_usuarios():
+    conn = get_db_connection()
+    cursor = conn.cursor(dictionary=True)
+    cursor.callproc("sp_resumen_usuarios")
+    result = next(cursor.stored_results()).fetchall()
+    cursor.close()
+    conn.close()
+    return result
+
 # ══════════════════════════════════════════════════════════════════════════════
 # Monedas
 # ══════════════════════════════════════════════════════════════════════════════
