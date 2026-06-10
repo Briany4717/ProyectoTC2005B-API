@@ -10,6 +10,7 @@ from services.services import (
     fetchSavedPrompts,
     insertPrompt,
     fetchPromptsByCategories,
+    deleteGuardado,
     # brian
     query_comprar_cancion,
     query_canciones_compradas_usuario,
@@ -116,6 +117,15 @@ def saved_prompts(id_usuario):
 def prompts_by_category(id_category):
     try:
         return jsonify(fetchPromptsByCategories(id_category)), 200
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+@api_bp.delete("/savedPrompts/<int:id_usuario>/<int:id_prompt>")
+def delete_guardado(id_usuario, id_prompt):
+    try:
+        deleteGuardado(id_usuario, id_prompt)
+        return jsonify({"message": "Prompt eliminado de guardados"}), 200
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 

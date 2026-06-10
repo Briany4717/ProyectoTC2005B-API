@@ -125,6 +125,15 @@ def insertPrompt(id_usuario: int, id_prompt: int):
     raise Exception("Error al guardar el prompt")
 
 
+def deleteGuardado(id_usuario: int, id_prompt: int):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.callproc("BorrarGuardado", [id_usuario, id_prompt])
+    conn.commit()
+    cursor.close()
+    conn.close()
+
+
 def fetchPromptsByCategories(id_category: int):
     conn = get_db_connection()
     cursor = conn.cursor(dictionary=True)
