@@ -86,6 +86,14 @@ def obtenerRespuestasDePregunta(id_pregunta: int):
         Respuestas(r["id_respuesta"], r["contenido"], r["orden"]) for r in resultado
     ]
 
+def obtenerCategoriasConId():
+    conn = get_db_connection()
+    cursor = conn.cursor(dictionary=True)
+    cursor.callproc("ObtenerCategoriasConId")
+    r = next(cursor.stored_results()).fetchall()
+    cursor.close()
+    conn.close()
+    return r
 
 # ══════════════════════════════════════════════════════════════════════════════
 # Didi

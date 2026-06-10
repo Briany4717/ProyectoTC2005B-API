@@ -5,6 +5,7 @@ from services.services import (
     insertarPrompt_conSP,
     obtenerPreguntasOrdenamiento,
     obtenerRespuestasDePregunta,
+    obtenerCategoriasConId,
     # didi
     fetchPromptCategories,
     fetchSavedPrompts,
@@ -94,6 +95,12 @@ def get_respuestas_de_pregunta(id_pregunta):
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
+@api_bp.get("/PromptCategoriesConId")
+def get_prompt_categories_con_id():
+    try:
+        return jsonify(obtenerCategoriasConId()), 200
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
 
 # ── Didi ──────────────────────────────────────────────────────────────────────
 

@@ -22,7 +22,7 @@ def create_app() -> Flask:
             "endpoints": {
                 "auth":      ["/authenticate"],
                 "rich":      ["/glotonesPromptInformation", "/comments"],
-                "fabri":     ["/insertarPrompt", "/preguntasOrdenamiento", "/respuestasDePregunta/<id>"],
+                "fabri":     ["/insertarPrompt", "/preguntasOrdenamiento", "/respuestasDePregunta/<id>", "/PromptCategoriesConId"],
                 "didi":      ["/PromptCategories", "/savedPrompts/<id>", "/promptsByCategory/<id>", "/savePrompt"],
                 "brian":     ["/LE/problemas", "/LE/tareas", "/LE/herramientas",
                               "/usuarios/<id>/perfil", "/usuarios/<id>/prompts/creados",
